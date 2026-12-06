@@ -1,0 +1,66 @@
+# Sample serving deployment, single SQLite volume. Operator CLI runs separately.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: evolution-state
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geminievolution
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: geminievolution}
+  template:
+    metadata:
+      labels: {app: geminievolution}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: api
+        image: geminievolution:local
+        envFrom:
+        - secretRef: {name: evolution-api-secret}
+        env:
+        - {name: STATE_DB, value: /state/evolution.db}
+        ports:
+        - {containerPort: 8080}
+        livenessProbe:
+          httpGet: {path: /healthz, port: 8080}
+        readinessProbe:
+          httpGet: {path: /healthz, port: 8080}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: "2", memory: 512Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: ["ALL"]}
+        volumeMounts:
+        - {name: state, mountPath: /state}
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - name: state
+        persistentVolumeClaim: {claimName: evolution-state}
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: geminievolution
+spec:
+  selector: {app: geminievolution}
+  ports:
+  - {port: 8080, targetPort: 8080}
