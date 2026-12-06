@@ -1,0 +1,16 @@
+name: Ray integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  ray:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev,ray]'
+      - run: pytest -q tests/test_ray.py
+      - run: geminievolution --db /tmp/ray.db evolve --backend ray --generations 2 --population 4 --tasks 8 --output results/ray.json

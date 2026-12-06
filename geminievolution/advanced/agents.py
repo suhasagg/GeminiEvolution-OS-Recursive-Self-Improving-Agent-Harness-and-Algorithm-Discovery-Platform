@@ -81,11 +81,12 @@ def evaluate_policy(policy,ts,backend,budget):
             for k in ("prompt_token_count","candidates_token_count","cached_content_token_count","total_token_count")}
     return {"policy":asdict(policy),"rows":rows,"invalid":sum(not x["valid"] for x in rows),"bins":sum(x["bins"] or 0 for x in rows),"errors":errors,"usage":totals}
 
-def search(models,backend,train_seed,holdout_seed,n=3,limit=96):
+def search(models,backend,train_seed,holdout_seed,n=3,limit=96,baseline=None):
     if train_seed==holdout_seed or not 1<=len(models)<=3 or not 2<=n<=8:raise ValueError("invalid search")
     models=tuple(dict.fromkeys(models));budget=CallBudget(limit)
-    policies=[AgentPolicy(m,style,1,False) for m in models for style in STYLES]
-    policies += [AgentPolicy(models[0],"verify",2,True)]
+    baseline=baseline or AgentPolicy(models[0])
+    if baseline.model not in models:raise ValueError("baseline model not allowlisted")
+    policies=list(dict.fromkeys([baseline]+[AgentPolicy(m,style,1,False) for m in models for style in STYLES]+[AgentPolicy(models[0],"verify",2,True)]))
     required=n*(sum(p.samples+int(p.review) for p in policies)+2*4)
     if required>limit:raise ValueError("insufficient declared provider call budget")
     train=fixture(train_seed,n);holdout=fixture(holdout_seed,n)

@@ -1,0 +1,28 @@
+name: Explicit live Gemini and ADK smoke
+on:
+  workflow_dispatch:
+    inputs:
+      acknowledge:
+        description: Confirm authorized provider charges
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: inputs.acknowledge
+    runs-on: ubuntu-latest
+    environment: live-google
+    timeout-minutes: 15
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      STATE_DB: /tmp/google-smoke.db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[google,adk]'
+      - run: python scripts/live_google.py
