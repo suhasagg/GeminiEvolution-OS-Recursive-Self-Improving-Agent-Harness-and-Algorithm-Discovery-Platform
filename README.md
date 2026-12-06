@@ -26,6 +26,7 @@ This is recursive improvement at the **policy and algorithm configuration layer*
 - [Registry and operations](#registry-and-operations)
 - [API](#api)
 - [Deployment](#deployment)
+- [Advanced research modules](#advanced-research-modules)
 - [Animated graphics](#animated-graphics)
 - [Roadmap](#roadmap)
 
@@ -57,10 +58,10 @@ The role separation is architectural. Optional Gemini is the proposer, solver wo
 | Serving | FastAPI, bearer token, read and solve endpoints |
 | Deployment | Non-root Docker and single-replica Kubernetes sample |
 | CI | Tests, synthetic experiment and container build workflow |
-| General generated source-code evolution | Not implemented |
-| Multi-agent LLM team evolution / self-play | Not implemented |
-| Semantic GraphRAG and KV cache optimization | Not implemented |
-| Distributed Ray / TPU / GKE experiments | Not implemented |
+| Additional algorithm domains | Verified scheduling and shortest-path research reports; no arbitrary generated source-code execution |
+| LLM harness evolution / self-play | Bounded solver/reviewer roles, model and prompt search; adversarial synthetic curriculum |
+| Semantic research memory / KV-aware context | Hybrid bounded graph retrieval, skill records, stable prefixes, usage telemetry |
+| Ray / TPU experiments | Optional Ray training backend; topology simulator only; actual TPU/GKE validation pending |
 | Live Gemini benchmark / real workload performance | Pending verification |
 
 ## Evolution engine
@@ -210,7 +211,7 @@ docker build -t geminievolution:local .
 docker run --rm --env-file .env -p 127.0.0.1:8080:8080 -v evolution-state:/state geminievolution:local
 ```
 
-Create secrets and supply a reachable image before using deploy/kubernetes.yaml. The sample uses non-root identity, read-only root filesystem, one replica, PVC and resource limits. Ingress TLS, rate limits and request body limits are external requirements. Distributed experiment workers and GKE deployment are future work. See [operations](docs/OPERATIONS.md).
+Create secrets and supply a reachable image before using deploy/kubernetes.yaml. The sample uses non-root identity, read-only root filesystem, one replica, PVC and resource limits. Ingress TLS, rate limits and request body limits are external requirements. An optional Ray training backend is implemented; real multi-node/GKE deployment remains unverified. See [operations](docs/OPERATIONS.md).
 
 ![Candidate schema, trusted runtime and operator boundary](docs/images/security.svg)
 
@@ -235,6 +236,84 @@ docs/              design, operations, static and animated diagrams
 deploy/            Kubernetes sample
 .github/workflows/ CI and synthetic evaluation
 ```
+
+## Advanced research modules
+
+[Detailed advanced system design](docs/ADVANCED.md) explains the scope, evaluator boundaries and execution paths. The modules extend the original bin-packing platform without granting candidate policies infrastructure or deployment rights.
+
+### Multi-domain algorithm discovery
+
+![Multi-domain algorithm discovery](docs/images/multi-domain.svg)
+
+The scheduling domain compares verified makespan across ordering and placement policies, with a limited exact oracle. The graph domain compares Dijkstra implementations against Bellman-Ford. Search selects on training cases and evaluates a single finalist per domain on a separate synthetic holdout. Reports are not auto-deployed.
+
+### Model and agent harness co-optimization
+
+![Agent model and harness co-optimization](docs/images/agent-coevolution.svg)
+
+An allowlisted set of Gemini model IDs, prompt styles and a bounded solver/reviewer portfolio can be compared. The verifier rejects incorrect bin assignments independently of the LLM reviewer. The separate agent registry records consumed holdouts and approved policy versions; future runs start from the approved policy. This is model selection and harness optimization, not model-weight training.
+
+### Self-play and adversarial curriculum
+
+![Adversarial self-play](docs/images/selfplay.svg)
+
+Trusted generators select difficult packing instances, accumulate a curriculum, and compare bounded policy mutations. Improvement on the curriculum is not a held-out result.
+
+### Semantic research memory and skill acquisition
+
+![Semantic research graph](docs/images/semantic-memory.svg)
+
+Source-attributed research notes, optional embeddings and typed edges support hybrid retrieval with bounded graph expansion. Skill records contain validated declarative policies and supporting evidence IDs; new skills are unapproved until reviewed. The memory scans a bounded set of recent notes, not a production vector index.
+
+### Evolutionary prompt and context optimization
+
+![Prompt and context optimization](docs/images/prompt-cache.svg)
+
+Prompt styles participate in the policy search. The context packer has a deterministic prefix hash, evidence deduplication and conservative content-unit budget. Gemini usage telemetry exposes cached token counts when available. Byte counts are not provider token counts; no cache-hit or cost reduction is claimed.
+
+### Distributed Ray experiments
+
+![Distributed training fan-out](docs/images/ray-execution.svg)
+
+Ray executes fixed trusted candidate evaluators; the holdout gate remains local. A bounded training batch, timeout and cancellation constrain fan-out. Use only a trusted Ray cluster. A local Ray workflow is supplied, not a verified multi-node deployment.
+
+### TPU-inspired optimization
+
+![Synthetic TPU topology placement](docs/images/tpu-placement.svg)
+
+The mesh simulator evaluates compact versus spread placement under chip memory and overlap constraints. Manhattan distance is a synthetic communication proxy, not actual TPU runtime latency or scheduling integration.
+
+### Advanced commands
+
+```bash
+pip install -e '.[dev,google,adk,ray]'
+geminievolution-advanced domains
+geminievolution-advanced selfplay
+geminievolution-advanced memory
+geminievolution-advanced distributed --backend local
+geminievolution-advanced tpu
+geminievolution --db evolution.db evolve --backend ray
+# Optional paid Gemini calls: explicitly configure an authorized model and key.
+geminievolution-advanced agents --models "$GEMINI_MODEL" --tasks 3 --calls 96
+geminievolution-advanced agent-status --initial-model "$GEMINI_MODEL"
+# After reviewing an eligible report:
+geminievolution-advanced agent-promote --initial-model "$GEMINI_MODEL" --run RUN_ID --expected BASELINE_HASH
+geminievolution-advanced agent-rollback --initial-model "$GEMINI_MODEL" --expected ACTIVE_HASH
+```
+
+### Validation and deployment evidence
+
+![Live validation workflow](docs/images/live-validation.svg)
+
+```bash
+pytest -q
+# Explicit provider cost and credentials required:
+python scripts/live_google.py
+# Only against your authorized running service:
+python scripts/load_test.py --confirm-authorized-target --requests 100 --workers 4
+```
+
+The manual live workflow tests a real Gemini proposal and verified packing response, constructs ADK and tests the local trusted tool. A full ADK model conversation, real TPU/GKE deployment, external workload evaluation, distributed-cluster verification and production load results remain pending. See [Actions](../../actions) for actual workflow results.
 
 ## Animated graphics
 
@@ -272,6 +351,26 @@ These local SVGs have explicit dimensions, readable static labels, native animat
 
 ![Animated rollback](docs/animations/rollback.svg)
 
+### Animated agent coevolution
+
+![Animated agent-coevolution](docs/animations/agent-coevolution.svg)
+
+### Animated selfplay
+
+![Animated selfplay](docs/animations/selfplay.svg)
+
+### Animated semantic memory
+
+![Animated semantic-memory](docs/animations/semantic-memory.svg)
+
+### Animated ray execution
+
+![Animated ray-execution](docs/animations/ray-execution.svg)
+
+### Animated tpu placement
+
+![Animated tpu-placement](docs/animations/tpu-placement.svg)
+
 ## Roadmap
 
 ![Research validation milestones](docs/images/roadmap.svg)
@@ -279,9 +378,9 @@ These local SVGs have explicit dimensions, readable static labels, native animat
 1. Validate live Gemini structured proposals and ADK runner.
 2. Independently curated holdout datasets and exact small-instance oracle.
 3. Real cloud scheduling workloads with baseline comparisons.
-4. General safe DSLs for additional algorithm domains, formal equivalence where possible.
-5. Distributed experiment workers with separate evaluation authority and resource budgets.
-6. Semantic research memory, context-cache telemetry and multi-agent harness evaluation.
+4. Extend the verified declarative search domains and formal equivalence checks.
+5. Validate the Ray backend on a trusted multi-node cluster and strengthen independent evaluation custody.
+6. Evaluate semantic research memory and actual context cache economics on independent tasks.
 7. GKE deployment, observability, load and failure testing.
 
 ## References

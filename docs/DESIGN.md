@@ -20,3 +20,6 @@ Bins, theoretical lower bound, deterministic placement checks, median wall laten
 
 ## Failure handling
 Malformed model outputs are rejected; candidate search continues without privileged capabilities. Invalid evaluation fails the gate; stale active revision prevents promotion. Holdout consumption is durable even if run aborts. Registry is trusted, protected state; crash mid-run may consume a holdout but never promote. Operator can roll back the active pointer. Backup with SQLite backup API and restore offline. No auto rollback on live service errors; serving verifies each result and fails closed.
+
+## Advanced modules
+See [advanced design](ADVANCED.md) for the multi-domain algorithms, bounded Gemini solver/reviewer policy search, separate agent policy registry, semantic graph memory, adversarial curriculum, Ray training backend, TPU topology simulation, and live validation paths. Existing trust boundaries remain in force.
